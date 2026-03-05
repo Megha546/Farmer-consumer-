@@ -230,3 +230,14 @@
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     padding-top: 16px;
 }
+
+.errorBanner {
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+    color: #f87171;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    animation: fadeInUp 0.3s ease;
+}

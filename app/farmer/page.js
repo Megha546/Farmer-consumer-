@@ -125,7 +125,7 @@ export default function FarmerPage() {
         if (role === 'consumer') { router.push('/consumer'); return }
         if (!role) { router.push('/login?role=farmer'); return }
         setFarmerName(localStorage.getItem('userName') || 'Ravi Kumar')
-        setFarmerEmail(localStorage.getItem('userEmail') || 'farmer@farmfresh.in')
+        setFarmerEmail(localStorage.getItem('userEmail') || 'farmer@krishikatte.in')
     }, [router])
 
     // Subscribe to Firestore products (farmer sees all their uploads)
@@ -167,7 +167,7 @@ export default function FarmerPage() {
         }
         setPublishing(true)
         try {
-            // Upload image to Firebase Storage
+            // Upload image to Supabase Storage
             const imageUrl = await uploadProductImage(imageFile, farmerEmail || 'farmer')
             // Write product doc to Firestore
             await addProduct({
@@ -190,7 +190,7 @@ export default function FarmerPage() {
             alert('✅ Product published! It is now live on the consumer feed.')
         } catch (err) {
             console.error('Publish error:', err)
-            alert('⚠️ Failed to publish. Please check your Firebase setup and .env.local keys.')
+            alert('⚠️ Failed to publish. Please check your Supabase setup and .env.local keys.')
         } finally {
             setPublishing(false)
         }
@@ -202,7 +202,7 @@ export default function FarmerPage() {
             await updateOrderStatus(orderId, newStatus)
         } catch (err) {
             console.error('Status update error:', err)
-            alert('Failed to update status. Check Firebase setup.')
+            alert(`Failed to update status. Error: ${err.message || JSON.stringify(err)}`)
         } finally {
             setUpdatingStatus(null)
         }
@@ -241,7 +241,7 @@ export default function FarmerPage() {
             <nav className={styles.nav}>
                 <div className={styles.navLeft}>
                     <button className={styles.logoNav} onClick={() => router.push('/')} id="nav-logo">
-                        <span>🌿</span><span>FarmFresh</span>
+                        <span>🌿</span><span>Krishi Katte</span>
                     </button>
                     <span className={styles.farmerBadge}>🚜 {t.dashboard}</span>
                 </div>

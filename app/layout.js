@@ -1,7 +1,7 @@
 import './globals.css'
 
 export const metadata = {
-  title: 'FarmFresh – Direct from Farm to You',
+  title: 'Krishi Katte – Direct from Farm to You',
   description: 'Order fresh, local produce directly from nearby farmers. Real images, fair prices, bi-weekly delivery within your 3km neighbourhood.',
   keywords: 'farm fresh, local produce, direct from farmer, organic vegetables, seasonal hamper',
 }

@@ -16,7 +16,7 @@ export default function LandingPage() {
             <header className={styles.header}>
                 <div className={styles.logo}>
                     <span className={styles.logoIcon}>🌿</span>
-                    <span className={styles.logoText}>FarmFresh</span>
+                    <span className={styles.logoText}>Krishi Katte</span>
                 </div>
                 <span className={styles.tagBadge}>Direct Farm-to-You</span>
             </header>

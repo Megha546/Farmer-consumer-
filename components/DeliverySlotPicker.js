@@ -1,4 +1,4 @@
-'use client'
+import { useState } from 'react'
 import styles from './DeliverySlotPicker.module.css'
 
 function getUpcomingSlots() {
@@ -27,6 +27,7 @@ const ZONES = [
 
 export default function DeliverySlotPicker({ selectedSlot, onSelect, onClose }) {
     const slots = getUpcomingSlots()
+    const [selectedZone, setSelectedZone] = useState('Koramangala')
 
     return (
         <div className={styles.overlay} onClick={onClose}>
@@ -45,7 +46,16 @@ export default function DeliverySlotPicker({ selectedSlot, onSelect, onClose }) 
                     <div className={styles.sectionTitle}>🏘️ Your Nearby Zones</div>
                     <div className={styles.zonesGrid}>
                         {ZONES.map(zone => (
-                            <div className={styles.zoneChip} key={zone.name}>
+                            <div
+                                className={`${styles.zoneChip} ${selectedZone === zone.name ? styles.zoneActive : ''}`}
+                                key={zone.name}
+                                onClick={() => setSelectedZone(zone.name)}
+                                style={{
+                                    cursor: 'pointer',
+                                    border: selectedZone === zone.name ? '2px solid #4ade80' : '1px solid rgba(255,255,255,0.1)',
+                                    background: selectedZone === zone.name ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.03)'
+                                }}
+                            >
                                 <span className={styles.zoneName}>{zone.name}</span>
                                 <span className={styles.zoneMeta}>{zone.distance} · {zone.farmers} farmers</span>
                             </div>
@@ -61,7 +71,7 @@ export default function DeliverySlotPicker({ selectedSlot, onSelect, onClose }) 
                             <button
                                 key={i}
                                 className={`${styles.slotBtn} ${slot.dayName === 'Wednesday' ? styles.slotWed : styles.slotSun} ${selectedSlot === slot.label ? styles.slotSelected : ''}`}
-                                onClick={() => onSelect(slot.label)}
+                                onClick={() => onSelect({ slot: slot.label, zone: selectedZone })}
                                 id={`slot-${i}`}
                             >
                                 <span className={styles.slotDay}>{slot.dayName === 'Wednesday' ? '📦' : '🌟'} {slot.dayName}</span>

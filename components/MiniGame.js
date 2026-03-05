@@ -15,7 +15,7 @@ function generateItem(id) {
     }
 }
 
-export default function MiniGame({ onCoinsEarned }) {
+export default function MiniGame({ coins, setCoins }) {
     const [gameState, setGameState] = useState('idle') // idle | playing | done
     const [items, setItems] = useState([])
     const [score, setScore] = useState(0)
@@ -102,7 +102,7 @@ export default function MiniGame({ onCoinsEarned }) {
 
     const handleDone = () => {
         const earned = Math.min(score * 2, 40)
-        onCoinsEarned(earned)
+        setCoins(coins + earned)
         setGameState('idle')
     }
 

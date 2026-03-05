@@ -15,7 +15,7 @@ const PERKS = [
     { id: 'p4', name: 'Farmer\'s Special Box', cost: 200, emoji: '🌟', description: 'Exclusive curated box from your top farmer', color: '#fbbf24' },
 ]
 
-export default function RewardsDashboard({ coins, setCoins, onGoToGame, showNotification }) {
+export default function RewardsDashboard({ coins, setCoins, onGoToGame, showNotification, onRedeemPerk }) {
     const currentTier = TIERS.findLast(t => coins >= t.min) || TIERS[0]
     const nextTier = TIERS[TIERS.indexOf(currentTier) + 1]
     const progress = nextTier
@@ -27,10 +27,13 @@ export default function RewardsDashboard({ coins, setCoins, onGoToGame, showNoti
             showNotification('Not enough coins! Play the game to earn more 🎮')
             return
         }
-        const newCoins = coins - perk.cost
-        setCoins(newCoins)
-        localStorage.setItem('userCoins', newCoins)
-        showNotification(`${perk.emoji} "${perk.name}" redeemed!`)
+        if (onRedeemPerk) {
+            onRedeemPerk(perk)
+        } else {
+            const newCoins = coins - perk.cost
+            setCoins(newCoins)
+            showNotification(`${perk.emoji} "${perk.name}" redeemed!`)
+        }
     }
 
     return (

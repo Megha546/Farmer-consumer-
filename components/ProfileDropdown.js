@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import styles from './ProfileDropdown.module.css'
+import { supabase } from '../lib/supabase'
 
 /**
  * Shared profile avatar + dropdown for both Consumer and Farmer.
@@ -23,7 +24,8 @@ export default function ProfileDropdown({ name, role, accentColor = '#4ade80', e
         return () => document.removeEventListener('mousedown', handler)
     }, [])
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        await supabase.auth.signOut()
         localStorage.removeItem('role')
         localStorage.removeItem('userName')
         localStorage.removeItem('userEmail')

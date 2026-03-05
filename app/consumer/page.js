@@ -7,7 +7,7 @@ import DeliverySlotPicker from '../../components/DeliverySlotPicker'
 import RewardsDashboard from '../../components/RewardsDashboard'
 import MiniGame from '../../components/MiniGame'
 import ProfileDropdown from '../../components/ProfileDropdown'
-import { subscribeToProducts, subscribeToConsumerOrders } from '../../lib/db'
+import { subscribeToProducts, subscribeToConsumerOrders, updateUserCoins } from '../../lib/db'
 
 const STATUS_COLORS = {
     Confirmed: { bg: 'rgba(74,222,128,0.12)', color: '#4ade80' },
@@ -30,10 +30,21 @@ export default function ConsumerPage() {
     const [showSlotPicker, setShowSlotPicker] = useState(false)
     const [showMyOrders, setShowMyOrders] = useState(false)
     const [selectedSlot, setSelectedSlot] = useState('')
+    const [selectedHood, setSelectedHood] = useState('')
+    const [ownedPerks, setOwnedPerks] = useState([])
     const [notification, setNotification] = useState('')
     const [selectedCategory, setSelectedCategory] = useState('All')
     const [selectedZone, setSelectedZone] = useState('All')
-    const [firebaseReady, setFirebaseReady] = useState(false)
+    const [dbReady, setDbReady] = useState(false)
+
+    // Central coin updater (State + localStorage + Supabase Auth)
+    const handleSetCoins = async (newCoins) => {
+        setCoins(newCoins)
+        localStorage.setItem('userCoins', newCoins)
+        if (dbReady) {
+            await updateUserCoins(newCoins).catch(console.error)
+        }
+    }
 
     // Auth guard + init
     useEffect(() => {
@@ -41,30 +52,38 @@ export default function ConsumerPage() {
         if (role === 'farmer') { router.push('/farmer'); return }
         if (!role) { router.push('/login?role=consumer'); return }
         setUserName(localStorage.getItem('userName') || 'Guest')
-        setUserEmail(localStorage.getItem('userEmail') || 'guest@farmfresh.in')
+        setUserEmail(localStorage.getItem('userEmail') || 'guest@krishikatte.in')
         const saved = parseInt(localStorage.getItem('userCoins') || '120', 10)
         setCoins(saved)
-        setFirebaseReady(true)
+
+        try {
+            const savedPerks = JSON.parse(localStorage.getItem('ownedPerks') || '[]')
+            setOwnedPerks(savedPerks)
+        } catch (e) {
+            console.error('Failed to parse owned perks', e)
+        }
+
+        setDbReady(true)
     }, [router])
 
     // Subscribe to Firestore products (real-time)
     useEffect(() => {
-        if (!firebaseReady) return
+        if (!dbReady) return
         const unsub = subscribeToProducts((data) => {
             setProducts(data)
             setProductsLoading(false)
         })
         return () => unsub()
-    }, [firebaseReady])
+    }, [dbReady])
 
     // Subscribe to consumer's own orders (real-time)
     useEffect(() => {
-        if (!firebaseReady || !userEmail) return
+        if (!dbReady || !userEmail) return
         const unsub = subscribeToConsumerOrders(userEmail, (data) => {
             setMyOrders(data)
         })
         return () => unsub()
-    }, [firebaseReady, userEmail])
+    }, [dbReady, userEmail])
 
     // Notification toast
     const showNotification = (msg, duration = 3000) => {
@@ -79,9 +98,7 @@ export default function ConsumerPage() {
                 ? prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i)
                 : [...prev, { ...product, qty: 1 }]
         })
-        const newCoins = coins + 5
-        setCoins(newCoins)
-        localStorage.setItem('userCoins', newCoins)
+        handleSetCoins(coins + 5)
         showNotification(`🌿 ${product.name} added! +5 🪙`)
     }
 
@@ -97,6 +114,15 @@ export default function ConsumerPage() {
 
     const cartCount = cart.reduce((s, i) => s + i.qty, 0)
 
+    const handleRedeemPerk = (perk) => {
+        const newCoins = coins - perk.cost
+        handleSetCoins(newCoins)
+        const nextPerks = [...ownedPerks, perk]
+        setOwnedPerks(nextPerks)
+        localStorage.setItem('ownedPerks', JSON.stringify(nextPerks))
+        showNotification(`🎁 "${perk.name}" added to your rewards!`)
+    }
+
     return (
         <div className={styles.page}>
             {/* Notification Toast */}
@@ -108,7 +134,7 @@ export default function ConsumerPage() {
             <nav className={styles.nav}>
                 <div className={styles.navLeft}>
                     <button className={styles.logoNav} onClick={() => router.push('/')} id="nav-logo">
-                        <span>🌿</span><span>FarmFresh</span>
+                        <span>🌿</span><span>Krishi Katte</span>
                     </button>
                     <div className={styles.locationBadge}>
                         <span>📍</span><span>Within 3 km</span>
@@ -249,9 +275,10 @@ export default function ConsumerPage() {
                 {tab === 'rewards' && (
                     <RewardsDashboard
                         coins={coins}
-                        setCoins={setCoins}
+                        setCoins={handleSetCoins}
                         onGoToGame={() => setTab('game')}
                         showNotification={showNotification}
+                        onRedeemPerk={handleRedeemPerk}
                     />
                 )}
 
@@ -259,7 +286,7 @@ export default function ConsumerPage() {
                 {tab === 'game' && (
                     <MiniGame
                         coins={coins}
-                        setCoins={(c) => { setCoins(c); localStorage.setItem('userCoins', c) }}
+                        setCoins={handleSetCoins}
                     />
                 )}
             </main>
@@ -271,8 +298,11 @@ export default function ConsumerPage() {
                     setCart={setCart}
                     onClose={() => setShowCart(false)}
                     coins={coins}
-                    setCoins={(c) => { setCoins(c); localStorage.setItem('userCoins', c) }}
+                    setCoins={handleSetCoins}
+                    ownedPerks={ownedPerks}
+                    setOwnedPerks={(newPerks) => { setOwnedPerks(newPerks); localStorage.setItem('ownedPerks', JSON.stringify(newPerks)) }}
                     selectedSlot={selectedSlot}
+                    selectedHood={selectedHood}
                     onSelectSlot={() => { setShowCart(false); setShowSlotPicker(true) }}
                     consumerName={userName}
                     consumerEmail={userEmail}
@@ -282,7 +312,7 @@ export default function ConsumerPage() {
             {showSlotPicker && (
                 <DeliverySlotPicker
                     selectedSlot={selectedSlot}
-                    onSelect={(slot) => { setSelectedSlot(slot); setShowSlotPicker(false); setShowCart(true) }}
+                    onSelect={({ slot, zone }) => { setSelectedSlot(slot); setSelectedHood(zone); setShowSlotPicker(false); setShowCart(true) }}
                     onClose={() => setShowSlotPicker(false)}
                 />
             )}
