@@ -1,13 +1,16 @@
 'use client'
 import { useState } from 'react'
 import styles from './Cart.module.css'
+import { addOrder } from '../lib/db'
 
-export default function Cart({ cart, setCart, onClose, coins, setCoins, selectedSlot, onSelectSlot }) {
+export default function Cart({ cart, setCart, onClose, coins, setCoins, selectedSlot, onSelectSlot, consumerName, consumerEmail }) {
     const [coinDiscount, setCoinDiscount] = useState(false)
+    const [placing, setPlacing] = useState(false)
     const MAX_COIN_DISCOUNT = Math.min(Math.floor(coins / 10) * 10, 100)
     const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0)
     const discount = coinDiscount ? MAX_COIN_DISCOUNT : 0
     const total = Math.max(subtotal - discount, 0)
+    const earnedCoins = Math.floor(total * 0.05)
 
     const updateQty = (id, delta) => {
         setCart(prev => {
@@ -16,16 +19,46 @@ export default function Cart({ cart, setCart, onClose, coins, setCoins, selected
         })
     }
 
-    const placeOrder = () => {
-        if (coinDiscount) {
-            const newCoins = coins - MAX_COIN_DISCOUNT
-            setCoins(newCoins)
-            localStorage.setItem('userCoins', newCoins)
+    const placeOrder = async () => {
+        if (!selectedSlot) {
+            onSelectSlot()
+            return
         }
-        // Clear cart and close
-        setCart([])
-        onClose()
-        alert(`✅ Order placed! Your delivery is confirmed for ${selectedSlot || 'Wednesday/Sunday'}. Coins earned: ${Math.floor(total * 0.05)} 🪙`)
+        setPlacing(true)
+        try {
+            await addOrder({
+                items: cart.map(i => `${i.name} x${i.qty}`),
+                itemDetails: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+                total,
+                consumerName: consumerName || 'Guest',
+                consumerId: consumerEmail || 'guest',
+                deliverySlot: selectedSlot,
+                deliveryDay: selectedSlot.includes('Wednesday') ? 'Wednesday' : 'Sunday',
+                neighbourhood: 'Koramangala',
+                coins: earnedCoins,
+                coinDiscountUsed: coinDiscount ? MAX_COIN_DISCOUNT : 0,
+            })
+
+            // Update coins
+            if (coinDiscount) {
+                const newCoins = coins - MAX_COIN_DISCOUNT + earnedCoins
+                setCoins(newCoins)
+                localStorage.setItem('userCoins', newCoins)
+            } else {
+                const newCoins = coins + earnedCoins
+                setCoins(newCoins)
+                localStorage.setItem('userCoins', newCoins)
+            }
+
+            setCart([])
+            onClose()
+            alert(`✅ Order placed! Delivery on ${selectedSlot}.\n🪙 You earned ${earnedCoins} coins!`)
+        } catch (err) {
+            console.error('Order error:', err)
+            alert('⚠️ Failed to place order. Please check your Firebase setup.')
+        } finally {
+            setPlacing(false)
+        }
     }
 
     return (
@@ -44,14 +77,13 @@ export default function Cart({ cart, setCart, onClose, coins, setCoins, selected
                     </div>
                 ) : (
                     <div className={styles.content}>
-                        {/* Items */}
                         <div className={styles.items}>
                             {cart.map(item => (
                                 <div className={styles.cartItem} key={item.id}>
                                     <img src={item.image} alt={item.name} className={styles.itemImage} />
                                     <div className={styles.itemInfo}>
                                         <div className={styles.itemName}>{item.name}</div>
-                                        <div className={styles.itemPrice}>₹{item.price}/{item.unit}</div>
+                                        <div className={styles.itemPrice}>₹{item.price}/{item.unit || 'kg'}</div>
                                     </div>
                                     <div className={styles.qtyControl}>
                                         <button className={styles.qtyBtn} onClick={() => updateQty(item.id, -1)} id={`qty-minus-${item.id}`}>−</button>
@@ -63,7 +95,6 @@ export default function Cart({ cart, setCart, onClose, coins, setCoins, selected
                             ))}
                         </div>
 
-                        {/* Delivery Slot */}
                         <div className={styles.slotSection}>
                             <div className={styles.slotLabel}>📅 Delivery Slot</div>
                             {selectedSlot ? (
@@ -78,7 +109,6 @@ export default function Cart({ cart, setCart, onClose, coins, setCoins, selected
                             )}
                         </div>
 
-                        {/* Coin Discount */}
                         {coins >= 10 && (
                             <div className={styles.coinSection}>
                                 <div className={styles.coinLabel}>
@@ -98,7 +128,6 @@ export default function Cart({ cart, setCart, onClose, coins, setCoins, selected
                             </div>
                         )}
 
-                        {/* Summary */}
                         <div className={styles.summary}>
                             <div className={styles.summaryLine}>
                                 <span>Subtotal</span>
@@ -120,12 +149,13 @@ export default function Cart({ cart, setCart, onClose, coins, setCoins, selected
                             className="btn btn-primary"
                             style={{ width: '100%', padding: '14px', fontSize: '16px' }}
                             onClick={placeOrder}
+                            disabled={placing}
                             id="btn-place-order"
                         >
-                            Place Order →
+                            {placing ? '⏳ Placing...' : `Place Order →`}
                         </button>
                         <p className={styles.orderNote}>
-                            🌾 You'll earn ~{Math.floor(total * 0.05)} coins for this order
+                            🌾 You'll earn ~{earnedCoins} coins for this order
                         </p>
                     </div>
                 )}

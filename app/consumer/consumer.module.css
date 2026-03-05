@@ -654,13 +654,286 @@
     padding-top: 10px;
 }
 
+/* Tab bar */
+.tabBar {
+    padding: 16px 32px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    overflow-x: auto;
+}
+
+/* Filters row */
+.filtersRow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Products grid */
+.productsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+/* Hero title / sub */
+.heroTitle {
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #f0faf4;
+    margin: 6px 0 4px;
+}
+
+.heroSub {
+    font-size: 13px;
+    color: #9db8a8;
+}
+
+/* Farmer meta row */
+.farmerMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.gradeTag {
+    font-size: 11px;
+    color: #5a7a68;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+/* Price block */
+.priceBlock {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+}
+
+.price {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #f0faf4;
+}
+
+.unit {
+    font-size: 12px;
+    color: #5a7a68;
+}
+
+/* Empty feed */
+.emptyFeed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 80px 24px;
+    text-align: center;
+    color: #9db8a8;
+}
+
+.emptyEmoji {
+    font-size: 64px;
+}
+
+.emptyTitle {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #f0faf4;
+}
+
+.emptyText {
+    font-size: 14px;
+    color: #9db8a8;
+    max-width: 380px;
+    line-height: 1.6;
+}
+
+.spinner {
+    font-size: 48px;
+    animation: spin 1.4s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* My Orders Modal */
+.ordersOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.ordersModal {
+    background: #122019;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: popUp 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popUp {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.ordersModalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    flex-shrink: 0;
+}
+
+.ordersModalTitle {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ordersClose {
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #9db8a8;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.ordersClose:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f0faf4;
+}
+
+.ordersEmpty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 48px;
+    font-size: 16px;
+    color: #5a7a68;
+}
+
+.ordersEmpty span {
+    font-size: 48px;
+}
+
+.ordersList {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.orderRow {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.orderRowTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.orderDelivery {
+    font-size: 13px;
+    color: #9db8a8;
+}
+
+.orderStatusBadge {
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.orderItemList {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.orderItemList li {
+    font-size: 13px;
+    color: #9db8a8;
+}
+
+.orderRowBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.orderRowTotal {
+    font-family: 'Outfit', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: #f0faf4;
+}
+
+.orderRowCoins {
+    font-size: 12px;
+    color: #fbbf24;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .nav {
         padding: 12px 16px;
     }
 
-    .tabsRow {
+    .tabBar {
         padding: 12px 16px;
     }
 
@@ -672,11 +945,7 @@
         flex-direction: column;
     }
 
-    .heroBannerEmojis {
-        font-size: 32px;
-    }
-
-    .productGrid {
+    .productsGrid {
         grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
         gap: 12px;
     }

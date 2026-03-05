@@ -573,6 +573,76 @@
     color: #5a7a68;
 }
 
+/* Status Dropdown */
+.statusDropdownWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.statusDropdown {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    border: 1px solid;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.statusUpdating {
+    font-size: 14px;
+    animation: pulse 0.8s ease infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* Orders Section Badge */
+.ordersBadge {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #9db8a8;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-family: 'Outfit', sans-serif;
+}
+
+/* Column empty message */
+.columnEmpty {
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #5a7a68;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.07);
+}
+
+/* Insight empty placeholder */
+.insightEmpty {
+    font-size: 13px;
+    color: #5a7a68;
+    text-align: center;
+    padding: 40px 16px;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
     .statsRow {

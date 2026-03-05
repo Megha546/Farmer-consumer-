@@ -1,288 +1,247 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import products from '../../mock/products.json'
-import hampers from '../../mock/hampers.json'
 import styles from './consumer.module.css'
-import MiniGame from '../../components/MiniGame'
-import RewardsDashboard from '../../components/RewardsDashboard'
 import Cart from '../../components/Cart'
 import DeliverySlotPicker from '../../components/DeliverySlotPicker'
+import RewardsDashboard from '../../components/RewardsDashboard'
+import MiniGame from '../../components/MiniGame'
+import ProfileDropdown from '../../components/ProfileDropdown'
+import { subscribeToProducts, subscribeToConsumerOrders } from '../../lib/db'
 
-const NEIGHBOURHOODS = ['All', 'Koramangala', 'Indiranagar', 'HSR Layout', 'BTM Layout', 'Jayanagar']
-const CATEGORIES = ['All', 'Vegetables', 'Leafy Greens', 'Fruits', 'Dairy & Eggs', 'Spices', 'Herbs', 'Natural Products']
+const STATUS_COLORS = {
+    Confirmed: { bg: 'rgba(74,222,128,0.12)', color: '#4ade80' },
+    Preparing: { bg: 'rgba(251,146,60,0.12)', color: '#fb923c' },
+    Ready: { bg: 'rgba(168,85,247,0.12)', color: '#a855f7' },
+    Delivered: { bg: 'rgba(255,255,255,0.06)', color: '#5a7a68' },
+}
 
 export default function ConsumerPage() {
     const router = useRouter()
     const [tab, setTab] = useState('feed')
-    const [userName, setUserName] = useState('Consumer')
-    const [coins, setCoins] = useState(120)
+    const [userName, setUserName] = useState('')
+    const [userEmail, setUserEmail] = useState('')
+    const [coins, setCoins] = useState(0)
     const [cart, setCart] = useState([])
-    const [cartOpen, setCartOpen] = useState(false)
-    const [selectedZone, setSelectedZone] = useState('All')
-    const [selectedCategory, setSelectedCategory] = useState('All')
-    const [selectedSlot, setSelectedSlot] = useState(null)
+    const [products, setProducts] = useState([])
+    const [myOrders, setMyOrders] = useState([])
+    const [productsLoading, setProductsLoading] = useState(true)
+    const [showCart, setShowCart] = useState(false)
     const [showSlotPicker, setShowSlotPicker] = useState(false)
-    const [notification, setNotification] = useState(null)
+    const [showMyOrders, setShowMyOrders] = useState(false)
+    const [selectedSlot, setSelectedSlot] = useState('')
+    const [notification, setNotification] = useState('')
+    const [selectedCategory, setSelectedCategory] = useState('All')
+    const [selectedZone, setSelectedZone] = useState('All')
+    const [firebaseReady, setFirebaseReady] = useState(false)
 
+    // Auth guard + init
     useEffect(() => {
         const role = localStorage.getItem('role')
         if (role === 'farmer') { router.push('/farmer'); return }
-        setUserName(localStorage.getItem('userName') || 'Anita')
-        setCoins(parseInt(localStorage.getItem('userCoins') || '120'))
+        if (!role) { router.push('/login?role=consumer'); return }
+        setUserName(localStorage.getItem('userName') || 'Guest')
+        setUserEmail(localStorage.getItem('userEmail') || 'guest@farmfresh.in')
+        const saved = parseInt(localStorage.getItem('userCoins') || '120', 10)
+        setCoins(saved)
+        setFirebaseReady(true)
     }, [router])
 
-    const addCoins = (amount) => {
-        const newCoins = coins + amount
-        setCoins(newCoins)
-        localStorage.setItem('userCoins', newCoins)
-        showNotification(`+${amount} coins earned! 🪙`)
-    }
+    // Subscribe to Firestore products (real-time)
+    useEffect(() => {
+        if (!firebaseReady) return
+        const unsub = subscribeToProducts((data) => {
+            setProducts(data)
+            setProductsLoading(false)
+        })
+        return () => unsub()
+    }, [firebaseReady])
 
-    const showNotification = (msg) => {
+    // Subscribe to consumer's own orders (real-time)
+    useEffect(() => {
+        if (!firebaseReady || !userEmail) return
+        const unsub = subscribeToConsumerOrders(userEmail, (data) => {
+            setMyOrders(data)
+        })
+        return () => unsub()
+    }, [firebaseReady, userEmail])
+
+    // Notification toast
+    const showNotification = (msg, duration = 3000) => {
         setNotification(msg)
-        setTimeout(() => setNotification(null), 2500)
+        setTimeout(() => setNotification(''), duration)
     }
 
     const addToCart = (product) => {
         setCart(prev => {
-            const existing = prev.find(i => i.id === product.id)
-            if (existing) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i)
-            return [...prev, { ...product, qty: 1 }]
+            const exists = prev.find(i => i.id === product.id)
+            return exists
+                ? prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i)
+                : [...prev, { ...product, qty: 1 }]
         })
-        addCoins(5)
+        const newCoins = coins + 5
+        setCoins(newCoins)
+        localStorage.setItem('userCoins', newCoins)
+        showNotification(`🌿 ${product.name} added! +5 🪙`)
     }
 
+    // Derive unique categories and zones from Firestore products
+    const CATEGORIES = ['All', ...new Set(products.map(p => p.category).filter(Boolean))]
+    const ZONES = ['All', ...new Set(products.map(p => p.zone).filter(Boolean))]
+
     const filteredProducts = products.filter(p => {
-        const catMatch = selectedCategory === 'All' || p.category === selectedCategory
-        return catMatch
+        const catOk = selectedCategory === 'All' || p.category === selectedCategory
+        const zoneOk = selectedZone === 'All' || p.zone === selectedZone
+        return catOk && zoneOk
     })
 
     const cartCount = cart.reduce((s, i) => s + i.qty, 0)
-    const cartTotal = cart.reduce((s, i) => s + i.price * i.qty, 0)
 
     return (
         <div className={styles.page}>
             {/* Notification Toast */}
             {notification && (
-                <div className={styles.toast}>
-                    {notification}
-                </div>
-            )}
-
-            {/* Cart Drawer */}
-            {cartOpen && (
-                <Cart
-                    cart={cart}
-                    setCart={setCart}
-                    onClose={() => setCartOpen(false)}
-                    coins={coins}
-                    setCoins={setCoins}
-                    selectedSlot={selectedSlot}
-                    onSelectSlot={() => { setCartOpen(false); setShowSlotPicker(true) }}
-                />
-            )}
-
-            {/* Delivery Slot Picker Modal */}
-            {showSlotPicker && (
-                <DeliverySlotPicker
-                    selectedSlot={selectedSlot}
-                    onSelect={(slot) => { setSelectedSlot(slot); setShowSlotPicker(false) }}
-                    onClose={() => setShowSlotPicker(false)}
-                />
+                <div className={styles.toast}>{notification}</div>
             )}
 
             {/* Navbar */}
             <nav className={styles.nav}>
                 <div className={styles.navLeft}>
                     <button className={styles.logoNav} onClick={() => router.push('/')} id="nav-logo">
-                        <span>🌿</span>
-                        <span>FarmFresh</span>
+                        <span>🌿</span><span>FarmFresh</span>
                     </button>
-                    <div className={styles.locationBadge} onClick={() => setShowSlotPicker(true)} id="btn-location">
-                        <span>📍</span>
-                        <span>Within 3 km</span>
+                    <div className={styles.locationBadge}>
+                        <span>📍</span><span>Within 3 km</span>
                     </div>
                 </div>
                 <div className={styles.navRight}>
-                    {selectedSlot && (
-                        <div className={styles.slotBadge} onClick={() => setShowSlotPicker(true)}>
-                            📅 {selectedSlot}
-                        </div>
-                    )}
-                    <div className={styles.coinBadge}>
-                        <span>🪙</span>
-                        <span>{coins}</span>
+                    <div className={styles.coinBadge} id="coin-badge">
+                        <span>🪙</span><span>{coins}</span>
                     </div>
-                    <button className={styles.cartBtn} onClick={() => setCartOpen(true)} id="btn-cart">
+                    <button className={styles.cartBtn} onClick={() => setShowCart(true)} id="btn-cart">
                         🛒
                         {cartCount > 0 && <span className={styles.cartCount}>{cartCount}</span>}
                     </button>
-                    <div className={styles.avatar}>{userName.charAt(0)}</div>
+                    <ProfileDropdown
+                        name={userName}
+                        role="consumer"
+                        accentColor="#4ade80"
+                        extraItems={[
+                            { icon: '📦', label: 'My Orders', onClick: () => setShowMyOrders(true) },
+                        ]}
+                    />
                 </div>
             </nav>
 
             {/* Tabs */}
-            <div className={styles.tabsRow}>
+            <div className={styles.tabBar}>
                 <div className="tabs">
                     <button className={`tab-btn ${tab === 'feed' ? 'active' : ''}`} onClick={() => setTab('feed')} id="tab-feed">🌱 Fresh Produce</button>
-                    <button className={`tab-btn ${tab === 'hampers' ? 'active' : ''}`} onClick={() => setTab('hampers')} id="tab-hampers">🧺 Seasonal Hampers</button>
                     <button className={`tab-btn ${tab === 'rewards' ? 'active' : ''}`} onClick={() => setTab('rewards')} id="tab-rewards">🪙 My Rewards</button>
                     <button className={`tab-btn ${tab === 'game' ? 'active' : ''}`} onClick={() => setTab('game')} id="tab-game">🎮 Mini Game</button>
                 </div>
             </div>
 
-            {/* Content */}
             <main className={styles.main}>
-
                 {/* FEED TAB */}
                 {tab === 'feed' && (
                     <div className={styles.feedSection}>
-                        {/* Filters */}
-                        <div className={styles.filterRow}>
-                            <div className={styles.filterGroup}>
-                                <span className={styles.filterLabel}>Zone:</span>
-                                {NEIGHBOURHOODS.map(zone => (
-                                    <button
-                                        key={zone}
-                                        className={`${styles.filterChip} ${selectedZone === zone ? styles.filterChipActive : ''}`}
-                                        onClick={() => setSelectedZone(zone)}
-                                    >
-                                        {zone}
-                                    </button>
-                                ))}
-                            </div>
-                            <div className={styles.filterGroup}>
-                                <span className={styles.filterLabel}>Category:</span>
-                                <div className={styles.categoryScroll}>
-                                    {CATEGORIES.map(cat => (
-                                        <button
-                                            key={cat}
-                                            className={`${styles.filterChip} ${selectedCategory === cat ? styles.filterChipActive : ''}`}
-                                            onClick={() => setSelectedCategory(cat)}
-                                        >
-                                            {cat}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
                         {/* Hero Banner */}
                         <div className={styles.heroBanner}>
-                            <div className={styles.heroBannerText}>
-                                <span className={styles.heroBannerLabel}>🌿 This Week's Seasonal Picks</span>
-                                <h2 className={styles.heroBannerTitle}>Farm to your door, twice a week</h2>
-                                <p>Wednesday & Sunday deliveries within your 3 km zone.</p>
-                                <button className="btn btn-primary" onClick={() => setShowSlotPicker(true)} id="btn-select-slot">
-                                    Select Delivery Slot
-                                </button>
+                            <div>
+                                <div className="section-label">🌾 THIS WEEK'S SEASONAL PICKS</div>
+                                <h2 className={styles.heroTitle}>Farm to your door, twice a week</h2>
+                                <p className={styles.heroSub}>Wednesday & Sunday deliveries within your 3 km zone.</p>
                             </div>
-                            <div className={styles.heroBannerEmojis}>
-                                🍅🥬🥚🍯🥭
-                            </div>
+                            <button className="btn btn-primary" onClick={() => setShowSlotPicker(true)} id="btn-select-slot">
+                                {selectedSlot ? `📅 ${selectedSlot}` : 'Select Delivery Slot'}
+                            </button>
                         </div>
 
-                        {/* Product Grid */}
-                        <div className={styles.productGrid}>
-                            {filteredProducts.map((product, i) => (
-                                <div className={styles.productCard} key={product.id} style={{ animationDelay: `${i * 0.05}s` }} id={`product-${product.id}`}>
-                                    <div className={styles.productImageWrap}>
-                                        <img
-                                            src={product.image}
-                                            alt={product.name}
-                                            className={styles.productImage}
-                                            loading="lazy"
-                                        />
-                                        <div className={styles.productBadges}>
-                                            <span className={`badge badge-green`}>{product.quality}</span>
-                                            {product.seasonal && <span className={`badge badge-orange`}>🌿 Seasonal</span>}
-                                        </div>
-                                        <div className={styles.distanceBadge}>
-                                            📍 {product.distance} km
+                        {/* Filters – only show if products exist */}
+                        {products.length > 0 && (
+                            <div className={styles.filtersRow}>
+                                {ZONES.length > 1 && (
+                                    <div className={styles.filterGroup}>
+                                        <span className={styles.filterLabel}>Zone:</span>
+                                        <div className={styles.filterChips}>
+                                            {ZONES.map(z => (
+                                                <button
+                                                    key={z}
+                                                    className={`${styles.filterChip} ${selectedZone === z ? styles.filterChipActive : ''}`}
+                                                    onClick={() => setSelectedZone(z)}
+                                                >{z}</button>
+                                            ))}
                                         </div>
                                     </div>
-                                    <div className={styles.productInfo}>
-                                        <div className={styles.productMeta}>
-                                            <span className={styles.farmerName}>{product.farmer}</span>
-                                            <span className={styles.gradeBadge}>{product.grade}</span>
-                                        </div>
-                                        <h3 className={styles.productName}>{product.name}</h3>
-                                        <p className={styles.productDesc}>{product.description}</p>
-                                        <div className={styles.productFooter}>
-                                            <div className={styles.productPrice}>
-                                                <span className={styles.priceAmt}>₹{product.price}</span>
-                                                <span className={styles.priceUnit}>/{product.unit}</span>
-                                            </div>
+                                )}
+                                <div className={styles.filterGroup}>
+                                    <span className={styles.filterLabel}>Category:</span>
+                                    <div className={styles.filterChips}>
+                                        {CATEGORIES.map(c => (
                                             <button
-                                                className={styles.addToCartBtn}
-                                                onClick={() => addToCart(product)}
-                                                id={`btn-cart-${product.id}`}
-                                            >
-                                                + Add
-                                            </button>
-                                        </div>
+                                                key={c}
+                                                className={`${styles.filterChip} ${selectedCategory === c ? styles.filterChipActive : ''}`}
+                                                onClick={() => setSelectedCategory(c)}
+                                            >{c}</button>
+                                        ))}
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                            </div>
+                        )}
 
-                {/* HAMPERS TAB */}
-                {tab === 'hampers' && (
-                    <div className={styles.hampersSection}>
-                        <div className={styles.sectionHeader}>
-                            <span className="section-label">🧺 Handcrafted by farmers</span>
-                            <h2 className="section-title">Seasonal Hampers</h2>
-                            <p style={{ color: 'var(--text-secondary)', marginTop: 8 }}>
-                                Curated boxes of seasonal fresh produce, handcrafted by your local farmers.
-                            </p>
-                        </div>
-                        <div className={styles.hamperGrid}>
-                            {hampers.map((hamper, i) => (
-                                <div className={styles.hamperCard} key={hamper.id} style={{ animationDelay: `${i * 0.1}s` }} id={`hamper-${hamper.id}`}>
-                                    <div className={styles.hamperImageWrap}>
-                                        <img src={hamper.image} alt={hamper.name} className={styles.hamperImage} loading="lazy" />
-                                        <span className={styles.hamperBadge} style={{ background: hamper.badgeColor }}>
-                                            {hamper.badge}
-                                        </span>
-                                        {hamper.handcrafted && (
-                                            <span className={styles.handcraftedBadge}>🤲 Handcrafted</span>
-                                        )}
-                                    </div>
-                                    <div className={styles.hamperInfo}>
-                                        <div className={styles.hamperSeason}>{hamper.seasonal} Collection</div>
-                                        <h3 className={styles.hamperName}>{hamper.name}</h3>
-                                        <p className={styles.hamperTagline}>{hamper.tagline}</p>
-                                        <div className={styles.hamperContents}>
-                                            <span className={styles.contentsLabel}>What's inside:</span>
-                                            <ul className={styles.contentsList}>
-                                                {hamper.contents.map((item, j) => (
-                                                    <li key={j}><span>✓</span> {item}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                        <div className={styles.hamperFooter}>
-                                            <div>
-                                                <div className={styles.hamperPrice}>₹{hamper.price}</div>
-                                                <div className={styles.hamperOriginalPrice}>₹{hamper.originalPrice} <span className={styles.savingTag}>Save {Math.round((1 - hamper.price / hamper.originalPrice) * 100)}%</span></div>
+                        {/* Products grid */}
+                        {productsLoading ? (
+                            <div className={styles.emptyFeed}>
+                                <div className={styles.spinner}>🌱</div>
+                                <p>Loading fresh produce...</p>
+                            </div>
+                        ) : filteredProducts.length === 0 ? (
+                            <div className={styles.emptyFeed}>
+                                <div className={styles.emptyEmoji}>🌾</div>
+                                <h3 className={styles.emptyTitle}>No produce yet</h3>
+                                <p className={styles.emptyText}>
+                                    Farmers are busy in the field! Check back soon — once a farmer uploads a product, it'll appear here in real-time.
+                                </p>
+                            </div>
+                        ) : (
+                            <div className={styles.productsGrid}>
+                                {filteredProducts.map(product => (
+                                    <div className={styles.productCard} key={product.id} id={`product-${product.id}`}>
+                                        <div className={styles.productImageWrap}>
+                                            <img src={product.imageUrl} alt={product.name} className={styles.productImage} />
+                                            {product.zone && <div className={styles.distanceBadge}>📍 {product.zone}</div>}
+                                            <div className={styles.productBadges}>
+                                                {product.quality && <span className="badge badge-green">{product.quality}</span>}
+                                                {product.seasonal && <span className="badge badge-orange">🌿 Seasonal</span>}
                                             </div>
-                                            <button
-                                                className="btn btn-primary"
-                                                onClick={() => addToCart({ ...hamper, unit: 'hamper', category: 'Hamper' })}
-                                                id={`btn-hamper-${hamper.id}`}
-                                            >
-                                                Add to Cart
-                                            </button>
                                         </div>
-                                        <div className={styles.farmerCredit}>
-                                            By {hamper.farmer} · {hamper.farmName}
+                                        <div className={styles.productInfo}>
+                                            <div className={styles.farmerMeta}>
+                                                <span className={styles.farmerName}>{product.farmerName || 'Local Farmer'}</span>
+                                                <span className={styles.gradeTag}>{product.grade || 'Grade A'}</span>
+                                            </div>
+                                            <div className={styles.productName}>{product.name}</div>
+                                            {product.description && <p className={styles.productDesc}>{product.description}</p>}
+                                            <div className={styles.productFooter}>
+                                                <div className={styles.priceBlock}>
+                                                    <span className={styles.price}>₹{product.price}</span>
+                                                    <span className={styles.unit}>/{product.unit || 'kg'}</span>
+                                                </div>
+                                                <button
+                                                    className="btn btn-primary"
+                                                    style={{ padding: '8px 16px', fontSize: '13px' }}
+                                                    onClick={() => addToCart(product)}
+                                                    id={`btn-add-${product.id}`}
+                                                >
+                                                    + Add
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 )}
 
@@ -296,11 +255,82 @@ export default function ConsumerPage() {
                     />
                 )}
 
-                {/* GAME TAB */}
+                {/* MINI GAME TAB */}
                 {tab === 'game' && (
-                    <MiniGame onCoinsEarned={addCoins} />
+                    <MiniGame
+                        coins={coins}
+                        setCoins={(c) => { setCoins(c); localStorage.setItem('userCoins', c) }}
+                    />
                 )}
             </main>
+
+            {/* Modals & Overlays */}
+            {showCart && (
+                <Cart
+                    cart={cart}
+                    setCart={setCart}
+                    onClose={() => setShowCart(false)}
+                    coins={coins}
+                    setCoins={(c) => { setCoins(c); localStorage.setItem('userCoins', c) }}
+                    selectedSlot={selectedSlot}
+                    onSelectSlot={() => { setShowCart(false); setShowSlotPicker(true) }}
+                    consumerName={userName}
+                    consumerEmail={userEmail}
+                />
+            )}
+
+            {showSlotPicker && (
+                <DeliverySlotPicker
+                    selectedSlot={selectedSlot}
+                    onSelect={(slot) => { setSelectedSlot(slot); setShowSlotPicker(false); setShowCart(true) }}
+                    onClose={() => setShowSlotPicker(false)}
+                />
+            )}
+
+            {/* My Orders Modal */}
+            {showMyOrders && (
+                <div className={styles.ordersOverlay} onClick={() => setShowMyOrders(false)}>
+                    <div className={styles.ordersModal} onClick={e => e.stopPropagation()}>
+                        <div className={styles.ordersModalHeader}>
+                            <h2 className={styles.ordersModalTitle}>📦 My Orders</h2>
+                            <button className={styles.ordersClose} onClick={() => setShowMyOrders(false)} id="btn-close-myorders">✕</button>
+                        </div>
+
+                        {myOrders.length === 0 ? (
+                            <div className={styles.ordersEmpty}>
+                                <span>📭</span>
+                                <p>No orders yet. Place your first order!</p>
+                            </div>
+                        ) : (
+                            <div className={styles.ordersList}>
+                                {myOrders.map(order => {
+                                    const sc = STATUS_COLORS[order.status] || STATUS_COLORS.Confirmed
+                                    return (
+                                        <div className={styles.orderRow} key={order.id}>
+                                            <div className={styles.orderRowTop}>
+                                                <span className={styles.orderDelivery}>📅 {order.deliverySlot}</span>
+                                                <span
+                                                    className={styles.orderStatusBadge}
+                                                    style={{ background: sc.bg, color: sc.color }}
+                                                >
+                                                    {order.status}
+                                                </span>
+                                            </div>
+                                            <ul className={styles.orderItemList}>
+                                                {order.items?.map((item, i) => <li key={i}>{item}</li>)}
+                                            </ul>
+                                            <div className={styles.orderRowBottom}>
+                                                <span className={styles.orderRowTotal}>₹{order.total}</span>
+                                                {order.coins > 0 && <span className={styles.orderRowCoins}>🪙 +{order.coins} earned</span>}
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
