@@ -1,0 +1,86 @@
+{
+    "topProducts": [
+        {
+            "name": "Tomatoes",
+            "views": 342,
+            "orders": 89,
+            "cartAdds": 120
+        },
+        {
+            "name": "Spinach",
+            "views": 290,
+            "orders": 75,
+            "cartAdds": 102
+        },
+        {
+            "name": "Eggs",
+            "views": 410,
+            "orders": 110,
+            "cartAdds": 150
+        },
+        {
+            "name": "Honey",
+            "views": 220,
+            "orders": 55,
+            "cartAdds": 78
+        },
+        {
+            "name": "Mangoes",
+            "views": 380,
+            "orders": 95,
+            "cartAdds": 130
+        }
+    ],
+    "neighbourhoodDemand": [
+        {
+            "zone": "Koramangala",
+            "orders": 145
+        },
+        {
+            "zone": "Indiranagar",
+            "orders": 98
+        },
+        {
+            "zone": "HSR Layout",
+            "orders": 120
+        },
+        {
+            "zone": "BTM Layout",
+            "orders": 87
+        },
+        {
+            "zone": "Jayanagar",
+            "orders": 65
+        }
+    ],
+    "weeklyTrend": [
+        {
+            "day": "Mon",
+            "interest": 40
+        },
+        {
+            "day": "Tue",
+            "interest": 65
+        },
+        {
+            "day": "Wed",
+            "interest": 180
+        },
+        {
+            "day": "Thu",
+            "interest": 70
+        },
+        {
+            "day": "Fri",
+            "interest": 90
+        },
+        {
+            "day": "Sat",
+            "interest": 140
+        },
+        {
+            "day": "Sun",
+            "interest": 200
+        }
+    ]
+}

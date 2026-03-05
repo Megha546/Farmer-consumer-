@@ -1,0 +1,67 @@
+[
+    {
+        "id": "h1",
+        "name": "Spring Harvest Hamper",
+        "tagline": "Fresh & vibrant picks from the season",
+        "price": 899,
+        "originalPrice": 1100,
+        "image": "https://images.unsplash.com/photo-1490818387583-1baba5e638af?w=800&q=80",
+        "farmer": "Ravi Kumar",
+        "farmName": "Sunrise Farms",
+        "handcrafted": true,
+        "seasonal": "Spring",
+        "contents": [
+            "Heirloom Tomatoes (1kg)",
+            "Baby Spinach (500g)",
+            "Okra (500g)",
+            "Raw Honey (250ml)",
+            "Fresh Curry Leaves (2 bunches)",
+            "Turmeric Root (100g)"
+        ],
+        "badge": "Best Seller",
+        "badgeColor": "#e07b39"
+    },
+    {
+        "id": "h2",
+        "name": "Tropical Delight Hamper",
+        "tagline": "A taste of farm-fresh tropical abundance",
+        "price": 1199,
+        "originalPrice": 1500,
+        "image": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=800&q=80",
+        "farmer": "Vijay Patil",
+        "farmName": "Konkan Orchards",
+        "handcrafted": true,
+        "seasonal": "Summer",
+        "contents": [
+            "Alphonso Mangoes (6 pieces)",
+            "Tender Coconuts (3 pieces)",
+            "Raw Honey (250ml)",
+            "Cold-Pressed Groundnut Oil (500ml)",
+            "Turmeric Root (100g)"
+        ],
+        "badge": "Limited Edition",
+        "badgeColor": "#7c3aed"
+    },
+    {
+        "id": "h3",
+        "name": "Family Essentials Hamper",
+        "tagline": "Weekly kitchen staples, handpicked fresh",
+        "price": 699,
+        "originalPrice": 850,
+        "image": "https://images.unsplash.com/photo-1506617564039-2f3b650b7010?w=800&q=80",
+        "farmer": "Priya Nair",
+        "farmName": "Green Valley Farm",
+        "handcrafted": true,
+        "seasonal": "All Season",
+        "contents": [
+            "Free-Range Eggs (6 pieces)",
+            "Baby Spinach (500g)",
+            "Bitter Gourd (500g)",
+            "Purple Brinjal (500g)",
+            "Okra (500g)",
+            "Fresh Curry Leaves (1 bunch)"
+        ],
+        "badge": "Family Pick",
+        "badgeColor": "#059669"
+    }
+]

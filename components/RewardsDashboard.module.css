@@ -1,0 +1,261 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.tierCard {
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.08), rgba(34, 197, 94, 0.04));
+    border: 1px solid rgba(74, 222, 128, 0.2);
+    border-radius: 20px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tierLeft {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.tierEmoji {
+    font-size: 48px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.tierName {
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.tierDesc {
+    font-size: 13px;
+    color: #9db8a8;
+    margin-top: 3px;
+}
+
+.coinCount {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.coinNum {
+    font-family: 'Outfit', sans-serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: #fbbf24;
+    line-height: 1;
+}
+
+.coinLabel {
+    font-size: 13px;
+    color: #9db8a8;
+}
+
+.progressSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.progressHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.progressLabel {
+    font-size: 14px;
+    color: #9db8a8;
+}
+
+.progressCount {
+    font-size: 13px;
+    color: #5a7a68;
+    font-weight: 600;
+}
+
+.tiersRow {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tierPill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #5a7a68;
+    font-family: 'Outfit', sans-serif;
+}
+
+.tierPillActive {
+    font-weight: 700;
+}
+
+.perksTitle {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f0faf4;
+    margin-bottom: 14px;
+}
+
+.perksGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.perkCard {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s ease;
+}
+
+.perkCard:hover:not(.perkDisabled) {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.14);
+    transform: translateX(4px);
+}
+
+.perkDisabled {
+    opacity: 0.5;
+}
+
+.perkEmoji {
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.perkInfo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.perkName {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #f0faf4;
+}
+
+.perkDesc {
+    font-size: 12px;
+    color: #9db8a8;
+}
+
+.perkRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.perkCost {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+}
+
+.howToEarn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.howTitle {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #9db8a8;
+}
+
+.howGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.howItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #9db8a8;
+}
+
+.howItem span:first-child {
+    font-size: 16px;
+}
+
+.howItem strong {
+    color: #fbbf24;
+}
+
+@media (max-width: 600px) {
+    .tierCard {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+
+    .tierLeft {
+        flex-direction: column;
+    }
+
+    .coinNum {
+        font-size: 32px;
+    }
+
+    .howGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}

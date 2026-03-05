@@ -1,0 +1,104 @@
+[
+    {
+        "id": "ord-001",
+        "consumer": "Anita Menon",
+        "neighbourhood": "Koramangala",
+        "deliveryDay": "Wednesday",
+        "items": [
+            "Heirloom Tomatoes (1kg)",
+            "Baby Spinach (500g)"
+        ],
+        "total": 140,
+        "status": "Confirmed",
+        "coins": 14
+    },
+    {
+        "id": "ord-002",
+        "consumer": "Rajesh Pillai",
+        "neighbourhood": "Indiranagar",
+        "deliveryDay": "Wednesday",
+        "items": [
+            "Free-Range Eggs (1 dozen)",
+            "Okra (500g)"
+        ],
+        "total": 165,
+        "status": "Preparing",
+        "coins": 16
+    },
+    {
+        "id": "ord-003",
+        "consumer": "Nisha Verma",
+        "neighbourhood": "HSR Layout",
+        "deliveryDay": "Sunday",
+        "items": [
+            "Spring Harvest Hamper"
+        ],
+        "total": 899,
+        "status": "Confirmed",
+        "coins": 89
+    },
+    {
+        "id": "ord-004",
+        "consumer": "Kartik Iyer",
+        "neighbourhood": "BTM Layout",
+        "deliveryDay": "Sunday",
+        "items": [
+            "Raw Honey (500ml)",
+            "Turmeric Root (250g)"
+        ],
+        "total": 530,
+        "status": "Confirmed",
+        "coins": 53
+    },
+    {
+        "id": "ord-005",
+        "consumer": "Divya Ganguly",
+        "neighbourhood": "Koramangala",
+        "deliveryDay": "Wednesday",
+        "items": [
+            "Alphonso Mangoes (dozen)",
+            "Tender Coconuts (2)"
+        ],
+        "total": 580,
+        "status": "Preparing",
+        "coins": 58
+    },
+    {
+        "id": "ord-006",
+        "consumer": "Manoj Kumar",
+        "neighbourhood": "HSR Layout",
+        "deliveryDay": "Sunday",
+        "items": [
+            "Family Essentials Hamper"
+        ],
+        "total": 699,
+        "status": "Confirmed",
+        "coins": 69
+    },
+    {
+        "id": "ord-007",
+        "consumer": "Sudha Arun",
+        "neighbourhood": "Indiranagar",
+        "deliveryDay": "Wednesday",
+        "items": [
+            "Baby Spinach (500g)",
+            "Curry Leaves (bunch)",
+            "Bitter Gourd"
+        ],
+        "total": 135,
+        "status": "Confirmed",
+        "coins": 13
+    },
+    {
+        "id": "ord-008",
+        "consumer": "Farhan Sheikh",
+        "neighbourhood": "BTM Layout",
+        "deliveryDay": "Sunday",
+        "items": [
+            "Tropical Delight Hamper"
+        ],
+        "total": 1199,
+        "status": "Preparing",
+        "coins": 119
+    }
+]
